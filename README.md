@@ -12,8 +12,6 @@ The project practises:
 - reading with `read()` in chunks of `BUFFER_SIZE` bytes
 - dynamic memory management without leaks
 
-The bonus version uses a single static array, so it can read from several file descriptors in turn without mixing up their lines.
-
 ### Files
 
 | File | Content |
@@ -21,9 +19,6 @@ The bonus version uses a single static array, so it can read from several file d
 | `get_next_line.c` | The `get_next_line` function |
 | `get_next_line_utils.c` | Helper functions |
 | `get_next_line.h` | Prototypes, `BUFFER_SIZE` and `LINE_END` |
-| `get_next_line_bonus.c` | Bonus: several file descriptors at once |
-| `get_next_line_utils_bonus.c` | Bonus helper functions |
-| `get_next_line_bonus.h` | Bonus prototypes, `BUFFER_SIZE`, `FD_MAX` and `LINE_END` |
 
 ## Instructions
 
@@ -31,12 +26,6 @@ There is no library to build: compile the files together with your own `main.c`.
 
 ```sh
 cc -Wall -Wextra -Werror -D BUFFER_SIZE=42 get_next_line.c get_next_line_utils.c main.c
-```
-
-Bonus:
-
-```sh
-cc -Wall -Wextra -Werror -D BUFFER_SIZE=42 get_next_line_bonus.c get_next_line_utils_bonus.c main.c
 ```
 
 Example `main.c`:
@@ -65,7 +54,7 @@ int main(void)
 
 ### Changing the line delimiter
 
-Lines end at `LINE_END`, which is `'\n'` by default. To split on another character, change the one line in `get_next_line.h` (and `get_next_line_bonus.h`):
+Lines end at `LINE_END`, which is `'\n'` by default. To split on another character, change the one line in `get_next_line.h`:
 
 ```c
 #  define LINE_END 'a'
@@ -88,8 +77,6 @@ cc -Wall -Wextra -Werror -D BUFFER_SIZE=42 -D LINE_END="'a'" get_next_line.c get
 When `read()` fails, or when the stash is empty at the end of the file, the stash is freed and `NULL` is returned, so no memory is left behind.
 
 **Why this approach.** A static stash is the simplest way to remember leftover bytes between calls, since `read()` will usually return more than one line or only part of one. Appending chunk by chunk works for any `BUFFER_SIZE`: with 1 it reads byte by byte, and with 10000000 a single read can hold many lines that are then handed out one per call. The temporary buffer is allocated with `malloc` instead of on the stack so that a very large `BUFFER_SIZE` cannot overflow the stack.
-
-**Bonus.** The stash becomes a static array of `FD_MAX` strings indexed by the file descriptor (one static variable in total). Each descriptor keeps its own leftover bytes, so calls on fd 3, 4 and 5 can be mixed freely.
 
 ## Resources
 
