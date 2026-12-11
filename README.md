@@ -18,7 +18,7 @@ The project practises:
 |---|---|
 | `get_next_line.c` | The `get_next_line` function |
 | `get_next_line_utils.c` | Helper functions |
-| `get_next_line.h` | Prototypes and `BUFFER_SIZE` |
+| `get_next_line.h` | Prototypes, `BUFFER_SIZE` and `LINE_END` |
 
 ## Usage
 
@@ -46,4 +46,18 @@ int main(void)
 
 ```sh
 cc -Wall -Wextra -Werror -D BUFFER_SIZE=42 get_next_line.c get_next_line_utils.c main.c
+```
+
+## Changing the line delimiter
+
+Lines end at `LINE_END`, which is `'\n'` by default. To split on another character, change the one line in `get_next_line.h`:
+
+```c
+#  define LINE_END 'a'
+```
+
+or set it at compile time without touching the code:
+
+```sh
+cc -Wall -Wextra -Werror -D BUFFER_SIZE=42 -D LINE_END="'a'" get_next_line.c get_next_line_utils.c main.c
 ```
