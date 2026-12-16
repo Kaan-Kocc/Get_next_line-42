@@ -5,90 +5,81 @@
 /*                                                    +:+ +:+         +:+     */
 /*   By: kkoc <kkoc@student.42istanbul.com.tr>      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/12/11 20:15:02 by kkoc              #+#    #+#             */
-/*   Updated: 2026/12/11 20:41:37 by kkoc             ###   ########.fr       */
+/*   Created: 2026/11/26 16:55:41 by kkoc              #+#    #+#             */
+/*   Updated: 2026/12/16 17:33:49 by kkoc             ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "get_next_line.h"
 
-static char	*read_to_stash(int fd, char *stash)
+static char	*read_file(int fd, char *remaining)
 {
-	char	*buf;
-	ssize_t	bytes;
+	char	*buffer;
+	char	*temp;
+	int		byte_count;
 
-	buf = malloc((size_t)BUFFER_SIZE + 1);
-	bytes = 1;
-	if (!buf)
-		bytes = -1;
-	while (bytes > 0 && !gnl_strchr(stash, LINE_END))
-	{
-		bytes = read(fd, buf, BUFFER_SIZE);
-		if (bytes < 0)
-			break ;
-		buf[bytes] = '\0';
-		stash = gnl_strjoin(stash, buf);
-		if (!stash)
-			break ;
-	}
-	free(buf);
-	if (bytes < 0)
-	{
-		free(stash);
+	buffer = malloc(BUFFER_SIZE + 1);
+	if (!buffer)
 		return (NULL);
+	byte_count = 1;
+	while (!ft_strchr(remaining, '\n') && byte_count > 0)
+	{
+		byte_count = read(fd, buffer, BUFFER_SIZE);
+		if (byte_count < 0)
+			return (free(buffer), free(remaining), NULL);
+		buffer[byte_count] = '\0';
+		temp = ft_strjoin(remaining, buffer);
+		if (!temp)
+			return (free(buffer), free(remaining), NULL);
+		free (remaining);
+		remaining = temp;
 	}
-	return (stash);
+	free(buffer);
+	return (remaining);
 }
 
-static char	*extract_line(const char *stash)
+static char	*get_line(char *remaining)
 {
-	size_t	i;
+	int	i;
 
-	if (!stash[0])
-		return (NULL);
 	i = 0;
-	while (stash[i] && stash[i] != LINE_END)
+	while (remaining[i] && remaining[i] != '\n')
 		i++;
-	if (stash[i] == LINE_END)
+	if (remaining[i] == '\n')
 		i++;
-	return (gnl_substr(stash, 0, i));
+	return (ft_substr(remaining, 0, i));
 }
 
-static char	*trim_stash(char *stash)
+static char	*update_remaining(char *remaining)
 {
-	char	*rest;
-	size_t	i;
+	int		i;
+	char	*new_remaining;
 
 	i = 0;
-	while (stash[i] && stash[i] != LINE_END)
+	while (remaining[i] && remaining[i] != '\n')
 		i++;
-	if (!stash[i] || !stash[i + 1])
-	{
-		free(stash);
-		return (NULL);
-	}
-	rest = gnl_substr(stash, i + 1, gnl_strlen(stash) - i - 1);
-	free(stash);
-	return (rest);
+	if (!remaining[i])
+		return (free(remaining), NULL);
+	new_remaining = ft_strdup(remaining + i + 1);
+	free(remaining);
+	if (!new_remaining || !new_remaining[0])
+		return (free(new_remaining), NULL);
+	return (new_remaining);
 }
 
 char	*get_next_line(int fd)
 {
-	static char	*stash;
+	static char	*remaining;
 	char		*line;
 
 	if (fd < 0 || BUFFER_SIZE <= 0)
 		return (NULL);
-	stash = read_to_stash(fd, stash);
-	if (!stash)
-		return (NULL);
-	line = extract_line(stash);
-	if (!line)
-	{
-		free(stash);
-		stash = NULL;
-		return (NULL);
-	}
-	stash = trim_stash(stash);
+	if (!remaining)
+		remaining = ft_strdup("");
+	remaining = read_file(fd, remaining);
+	if (!remaining || !remaining[0])
+		return (free(remaining), remaining = NULL, NULL);
+	line = get_line(remaining);
+	remaining = update_remaining(remaining);
 	return (line);
 }
