@@ -5,8 +5,8 @@
 /*                                                    +:+ +:+         +:+     */
 /*   By: kkoc <kkoc@student.42istanbul.com.tr>      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/12/11 20:15:02 by kkoc              #+#    #+#             */
-/*   Updated: 2026/12/11 20:41:37 by kkoc             ###   ########.fr       */
+/*   Created: 2026/11/25 18:29:30 by kkoc              #+#    #+#             */
+/*   Updated: 2026/11/26 18:54:07 by kkoc             ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,18 +20,11 @@
 #  define BUFFER_SIZE 42
 # endif
 
-/*
-** Character that ends a line. Change it here, for example to 'a',
-** or at compile time with: -D LINE_END="'a'"
-*/
-# ifndef LINE_END
-#  define LINE_END '\n'
-# endif
-
 char	*get_next_line(int fd);
-size_t	gnl_strlen(const char *s);
-char	*gnl_strchr(const char *s, int c);
-char	*gnl_strjoin(char *s1, const char *s2);
-char	*gnl_substr(const char *s, size_t start, size_t len);
+size_t	ft_strlen(const char *s);
+char	*ft_strchr(char *s, int c);
+char	*ft_strjoin(char const *s1, char const *s2);
+char	*ft_substr(char const *s, unsigned int start, size_t len);
+char	*ft_strdup(const char *s);
 
 #endif
