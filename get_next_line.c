@@ -20,7 +20,7 @@ static char	*read_file(int fd, char *remaining)
 
 	buffer = malloc(BUFFER_SIZE + 1);
 	if (!buffer)
-		return (NULL);
+		return (free(remaining), NULL);
 	byte_count = 1;
 	while (!ft_strchr(remaining, '\n') && byte_count > 0)
 	{
@@ -76,10 +76,14 @@ char	*get_next_line(int fd)
 		return (NULL);
 	if (!remaining)
 		remaining = ft_strdup("");
+	if (!remaining)
+		return (NULL);
 	remaining = read_file(fd, remaining);
 	if (!remaining || !remaining[0])
 		return (free(remaining), remaining = NULL, NULL);
 	line = get_line(remaining);
+	if (!line)
+		return (free(remaining), remaining = NULL, NULL);
 	remaining = update_remaining(remaining);
 	return (line);
 }
