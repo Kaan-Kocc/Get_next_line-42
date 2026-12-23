@@ -1,5 +1,9 @@
 *This project has been created as part of the 42 curriculum by kkoc.*
 
+<p align="center">
+  <img src="assets/logo.png" alt="get_next_line logo" width="320">
+</p>
+
 # Get Next Line
 
 ## Description
